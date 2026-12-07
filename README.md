@@ -37,6 +37,10 @@ The app is one Node process with a SQLite file. It needs **a persistent disk** s
 - Put it behind HTTPS (Render and Railway do this automatically). Point a domain at it, e.g. `app.yourdomain.in`.
 - Schedule `npm run backup` daily and copy backups off the server.
 
+### Free demo hosting
+
+On Render's Free plan (no disk), set `SEED_DEMO=1` so the demo clinic (demo@nabz.example / demo12345) is recreated on every start. **Data is wiped on every restart, so never use this for real patients.**
+
 ## Security notes
 
 - Passwords hashed with scrypt; sessions are random 256-bit IDs in HttpOnly, SameSite=Lax cookies (Secure in production), 30-day sliding expiry.
