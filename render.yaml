@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: nabz
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_FILE
+        value: /var/data/nabz.db
+    disk:
+      name: nabz-data
+      mountPath: /var/data
+      sizeGB: 1
