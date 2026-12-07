@@ -398,7 +398,7 @@ function createApp(db, { secureCookies = false, trustProxy = false } = {}) {
     const where = { due: "f.status = 'open' AND f.due_date <= @week", upcoming: "f.status = 'open' AND f.due_date > @week", returned: "f.status = 'returned'", all: '1=1' }[filter];
     const rows = db.prepare(`SELECT f.*, p.name, p.phone, p.chronic, v.day last_visit, v.diagnosis FROM followups f
       JOIN patients p ON p.id = f.patient_id JOIN visits v ON v.id = f.visit_id
-      WHERE f.clinic_id = @cid AND ${where} ORDER BY f.due_date ${filter === 'returned' ? 'DESC' : 'ASC'} LIMIT 300`).all({ cid: c.id, week: U.addDays(day, 3) });
+      WHERE f.clinic_id = @cid AND ${where} ORDER BY f.due_date ${filter === 'returned' ? 'DESC' : 'ASC'} LIMIT 300`).all(where.includes('@week') ? { cid: c.id, week: U.addDays(day, 3) } : { cid: c.id });
     res.json({ today: day, followups: rows.map(r => ({ ...r, days: U.daysBetween(day, r.due_date) })) });
   });
   app.post('/api/followups/:id/:action', auth, (req, res) => {

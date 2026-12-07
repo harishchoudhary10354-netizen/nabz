@@ -10,4 +10,4 @@ ENV PORT=3000 DB_FILE=/data/nabz.db
 VOLUME ["/data"]
 EXPOSE 3000
 USER node
-CMD ["node", "src/server.js"]
+CMD ["node", "--disable-warning=ExperimentalWarning", "src/server.js"]

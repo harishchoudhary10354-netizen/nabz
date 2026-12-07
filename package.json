@@ -5,18 +5,17 @@
   "description": "OPD desk for general physicians: token queue, prescriptions, follow-ups, patient booking.",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "test": "node --test test/*.test.js",
-    "seed": "node scripts/seed-demo.js",
-    "backup": "node scripts/backup.js"
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed-demo.js",
+    "backup": "node --disable-warning=ExperimentalWarning scripts/backup.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "better-sqlite3": "^11.10.0",
     "express": "^5.3.0",
     "qrcode-generator": "^1.4.4"
   }

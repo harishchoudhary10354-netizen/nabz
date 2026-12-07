@@ -1,14 +1,15 @@
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
-const Database = require('better-sqlite3');
+// Node's built-in SQLite: no native compile step, works on any OS with Node 22.5+.
+const { DatabaseSync } = require('node:sqlite');
 
 function open(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
-  const db = new Database(file);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('busy_timeout = 5000');
+  const db = new DatabaseSync(file);
+  if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
+  db.exec('PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
+  db.transaction = fn => transaction(db, fn);
   migrate(db);
   return db;
 }
@@ -99,12 +100,29 @@ const MIGRATIONS = [
    CREATE INDEX followups_due ON followups(clinic_id, status, due_date);`,
 ];
 
+// Wraps fn so it runs inside one transaction; nested calls join the outer one.
+function transaction(db, fn) {
+  return (...args) => {
+    if (db.__depth) { return fn(...args); }
+    db.__depth = 1;
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const out = fn(...args);
+      db.exec('COMMIT');
+      return out;
+    } catch (e) {
+      try { db.exec('ROLLBACK'); } catch { /* already rolled back */ }
+      throw e;
+    } finally { db.__depth = 0; }
+  };
+}
+
 function migrate(db) {
-  const v = db.pragma('user_version', { simple: true });
+  const v = db.prepare('PRAGMA user_version').get().user_version;
   for (let i = v; i < MIGRATIONS.length; i++) {
-    db.transaction(() => {
+    transaction(db, () => {
       db.exec(MIGRATIONS[i]);
-      db.pragma(`user_version = ${i + 1}`);
+      db.exec(`PRAGMA user_version = ${i + 1}`);
     })();
   }
 }

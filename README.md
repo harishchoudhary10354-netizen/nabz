@@ -17,6 +17,8 @@ WhatsApp uses click-to-chat links (`wa.me`): the message opens in WhatsApp ready
 
 ## Run locally
 
+Needs Node.js 22.13 or newer. It uses Node's built-in SQLite, so nothing has to be compiled.
+
 ```bash
 npm install
 npm run seed     # optional: demo clinic, login demo@nabz.example / demo12345
