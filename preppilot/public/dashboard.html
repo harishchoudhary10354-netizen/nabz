@@ -6,6 +6,7 @@
 <title>Dashboard · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/dashboard.js"></script>
 </head>
 <body class="app">
@@ -14,9 +15,11 @@
   <div><span class="eyebrow">Dashboard</span><h1 id="hello">Welcome back</h1><p>Keep building your interview confidence.</p></div>
   <a class="btn" href="/interview/interview-config.html" id="startBtn">Start interview</a>
 </div>
+<div id="checklist"></div>
 <div class="stats" id="stats">
   <div class="stat"><div class="skeleton"></div></div><div class="stat"><div class="skeleton"></div></div><div class="stat"><div class="skeleton"></div></div><div class="stat"><div class="skeleton"></div></div>
 </div>
+<section class="card habit" id="habit" hidden></section>
 <div class="grid main-side">
   <section class="card"><div class="card-head"><div><h2>Continue practising</h2><p>Pick up where you left off or start a new session.</p></div></div><div id="continue"></div></section>
   <section class="card"><div class="card-head"><div><h2>Skill breakdown</h2><p>Average of your last 5 interviews</p></div><a href="/career/career-dashboard.html" class="small">Career</a></div><div id="skills"></div></section>

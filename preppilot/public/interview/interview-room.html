@@ -6,6 +6,7 @@
 <title>Video interview · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/interview.js"></script>
 </head>
 <body class="room">
@@ -17,6 +18,8 @@
   <section class="card">
     <div class="progress-dots" id="dots"></div>
     <div class="row-between"><span class="badge" id="qNum">Loading…</span><span class="muted small" id="qMeta"></span></div>
+    <div class="interviewer-bar" id="interviewerBar"><span class="speaking-dot" id="speakDot" aria-hidden="true"></span><span class="small muted" id="speakState">Interviewer</span><span class="grow"></span><button type="button" class="btn ghost sm" id="repeatBtn" title="Hear the question again">Repeat</button><button type="button" class="btn ghost sm" id="voiceBtn" aria-pressed="true">Voice on</button></div>
+    <p class="followup-ctx hidden" id="fuCtx"></p>
     <h1 class="question" id="qText"></h1>
     <p class="muted small">Take a moment to organise your thoughts. Speak naturally; your words appear below and you can edit them before moving on.</p>
     <div class="mic-row">

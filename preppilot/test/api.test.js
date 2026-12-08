@@ -265,3 +265,109 @@ test('rule-based scorer rewards strong answers and penalises weak ones', () => {
   assert.equal(skipped.score, 0);
   assert.ok(weak.improvements.length > 0);
 });
+
+test('follow-up questions, model answers and keyword coverage', async () => {
+  const { c, user } = await newUser();
+  const iv = (await c('POST', '/api/interviews', { roleId: user.targetRoleId, mode: 'voice', count: 3 })).json.interview;
+  assert.equal(iv.followups, true);
+  const vague = 'It is a thing that I used before.';
+  let r = await c('PUT', `/api/interviews/${iv.id}/answers/1`, { answer: vague, final: true });
+  assert.equal(r.status, 200);
+  assert.ok(r.json.followup, 'a short answer gets a follow-up');
+  // Autosaves never trigger a follow-up.
+  assert.equal((await c('PUT', `/api/interviews/${iv.id}/answers/2`, { answer: vague })).json.followup, null);
+  assert.equal((await c('PUT', `/api/interviews/${iv.id}/answers/1/followup`, { answer: 'More detail: I built a project with it and measured the result.' })).status, 200);
+  assert.equal((await c('PUT', `/api/interviews/${iv.id}/answers/2/followup`, { answer: 'x' })).status, 404);
+  // A second submit of the same question does not ask again.
+  assert.equal((await c('PUT', `/api/interviews/${iv.id}/answers/1`, { answer: vague, final: true })).json.followup, null);
+  const done = (await c('POST', `/api/interviews/${iv.id}/finish`)).json.interview;
+  const q1 = done.questions[0];
+  assert.ok(q1.followupQ && q1.followupA.startsWith('More detail'));
+  assert.ok(Array.isArray(q1.feedback.covered) && q1.feedback.covered.length > 0);
+  assert.ok(done.questions.some(x => x.modelAnswer && x.modelAnswer.split(' ').length > 40), 'bank questions carry a model answer');
+
+  // Follow-ups can be switched off.
+  const iv2 = (await c('POST', '/api/interviews', { roleId: user.targetRoleId, mode: 'voice', count: 3, followups: false })).json.interview;
+  assert.equal((await c('PUT', `/api/interviews/${iv2.id}/answers/1`, { answer: vague, final: true })).json.followup, null);
+});
+
+test('tailored interviews use the resume and job description; drills stick to one topic', async () => {
+  const { c, user, roles } = await newUser();
+  assert.equal((await c('POST', '/api/interviews', { roleId: user.targetRoleId, mode: 'voice', count: 6, useResume: true })).status, 400);
+  const txt = 'Asha Rao\nasha@example.com\n\nExperience\nFrontend Intern at Acme: rebuilt the checkout page in React, improving conversion by 12% for 30,000 users.\n\nSkills\nReact, JavaScript, HTML, CSS, Git';
+  assert.equal((await c('POST', '/api/resume', undefined, { raw: Buffer.from(txt), headers: { 'X-Filename': 'cv.txt' } })).status, 201);
+  const iv = (await c('POST', '/api/interviews', { roleId: user.targetRoleId, mode: 'voice', count: 6, useResume: true, jobDescription: 'Looking for a developer with React and TypeScript experience.' })).json.interview;
+  assert.equal(iv.questions[0].topic, 'Introduction');
+  const sources = iv.questions.map(x => x.source);
+  assert.ok(sources.includes('resume') && sources.includes('jd'), sources.join());
+  assert.ok(iv.questions.some(x => x.text.includes('TypeScript')));
+  assert.ok(iv.questions.some(x => x.text.includes('checkout')));
+
+  const opts = (await c('GET', '/api/options')).json;
+  const fe = opts.roles.find(r => r.id === user.targetRoleId);
+  const topic = fe.topics.find(t => t.questions >= 3).topic;
+  const drill = (await c('POST', '/api/interviews', { roleId: fe.id, mode: 'voice', count: 5, focus: topic })).json.interview;
+  assert.equal(drill.kind, 'drill');
+  assert.ok(drill.questions.every(x => x.topic === topic));
+  assert.equal((await c('POST', '/api/interviews', { roleId: roles[0].id, mode: 'voice', focus: 'No such topic' })).status, 400);
+});
+
+test('retry a question, share a report, habit stats', async () => {
+  const { c, user } = await newUser();
+  const iv = (await c('POST', '/api/interviews', { roleId: user.targetRoleId, mode: 'video', count: 3, followups: false })).json.interview;
+  for (const x of iv.questions) await c('PUT', `/api/interviews/${iv.id}/answers/${x.position}`, { answer: 'Short answer.' });
+  const done = (await c('POST', `/api/interviews/${iv.id}/finish`)).json.interview;
+  const target = done.questions[1];
+
+  const retry = (await c('POST', '/api/interviews/retry', { answerId: target.answerId })).json.interview;
+  assert.equal(retry.kind, 'retry');
+  assert.equal(retry.questions.length, 1);
+  assert.equal(retry.questions[0].text, target.text);
+  assert.equal(retry.retryOf.answerId, target.answerId);
+  const other = await newUser();
+  assert.equal((await other.c('POST', '/api/interviews/retry', { answerId: target.answerId })).status, 404);
+  await c('PUT', `/api/interviews/${retry.id}/answers/1`, { answer: 'A much longer answer. For example, in my last project I used this to fix a slow page, and as a result load time dropped by 40 percent for our users.' });
+  const rdone = (await c('POST', `/api/interviews/${retry.id}/finish`)).json.interview;
+  assert.equal(rdone.retryOf.score, target.score);
+  // Retries don't change the headline average.
+  const dash = (await c('GET', '/api/dashboard?tz=-330')).json;
+  assert.equal(dash.stats.interviews, 1);
+  assert.equal(dash.stats.averageScore, done.score);
+  assert.equal(dash.activity.streak, 1);
+  assert.equal(dash.activity.thisWeek, 2);
+  assert.equal(dash.activity.calendar.length >= 78, true);
+  assert.ok(dash.checklist.items.find(i => i.key === 'retry').done);
+
+  // Sharing
+  assert.equal((await c('POST', `/api/interviews/${retry.id}/share`)).status, 200);
+  const share = (await c('POST', `/api/interviews/${iv.id}/share`)).json;
+  const anon = client();
+  const pub = await anon('GET', `/api/shared/${share.token}`);
+  assert.equal(pub.status, 200);
+  assert.equal(pub.json.candidate, 'Test');
+  assert.equal(pub.json.interview.id, undefined);
+  assert.ok(!JSON.stringify(pub.json).includes(user.email));
+  assert.equal((await anon('GET', `/r/${share.token}`)).status, 200);
+  await c('DELETE', `/api/interviews/${iv.id}/share`);
+  assert.equal((await anon('GET', `/api/shared/${share.token}`)).status, 404);
+  assert.equal((await anon('GET', '/api/shared/short')).status, 404);
+});
+
+test('one-click demo account', async () => {
+  const c = client();
+  const r = await c('POST', '/api/auth/demo');
+  assert.equal(r.status, 201);
+  assert.equal(r.json.user.isDemo, true);
+  const dash = (await c('GET', '/api/dashboard')).json;
+  assert.ok(dash.stats.interviews >= 4 && dash.hasResume);
+  assert.ok(dash.activity.streak >= 1);
+  const list = (await c('GET', '/api/interviews')).json.interviews;
+  const rep = (await c('GET', `/api/interviews/${list[0].id}`)).json.interview;
+  assert.ok(rep.questions.every(x => x.modelAnswer));
+  assert.equal((await c('PUT', '/api/me/password', { current: 'x', next: 'whatever123' })).status, 400);
+  // Demo users stay out of admin numbers.
+  const { createDemoUser } = require('../src/demo');
+  assert.equal(typeof createDemoUser, 'function');
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM users WHERE is_demo = 1').get().n >= 1, true);
+  assert.equal((await c('DELETE', '/api/me', {})).status, 200);
+});

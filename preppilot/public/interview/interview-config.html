@@ -6,6 +6,7 @@
 <title>New interview · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/interview-config.js"></script>
 </head>
 <body class="app">
@@ -18,13 +19,35 @@
     <label class="mode"><input type="radio" name="mode" value="video" checked><span class="tick"></span><div class="icon-tile" data-icon="video"></div><h3>Video interview</h3><p>Camera and microphone, like a real video call. Your video stays on your device.</p></label>
     <label class="mode"><input type="radio" name="mode" value="voice"><span class="tick"></span><div class="icon-tile" data-icon="mic"></div><h3>Voice interview</h3><p>Microphone only. Focus on what you say and how clearly you say it.</p></label>
   </div>
-  <h2 class="mt" style="margin-top:28px">2. Questions</h2>
+  <h2 class="mt" style="margin-top:28px">2. Practice type</h2>
+  <div class="choice mt" role="radiogroup" aria-label="Practice type">
+    <label><input type="radio" name="kind" value="full" checked><span><b>Full interview</b><small>Introduction, behavioural and technical questions</small></span></label>
+    <label><input type="radio" name="kind" value="drill"><span><b>Topic drill</b><small>Short burst of questions on one topic</small></span></label>
+  </div>
+  <h2 class="mt" style="margin-top:28px">3. Questions</h2>
   <div class="grid3 mt">
     <div class="field"><label for="roleId">Job role</label><select id="roleId" name="roleId" required></select></div>
     <div class="field"><label for="experience">Experience</label><select id="experience" name="experience"></select></div>
     <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"></select></div>
   </div>
-  <div class="field" style="max-width:240px"><label for="count">Number of questions</label><select id="count" name="count"><option value="5">5 questions</option><option value="8" selected>8 questions</option><option value="10">10 questions</option></select></div>
+  <div class="grid3">
+    <div class="field drill-only hidden"><label for="focus">Topic</label><select id="focus" name="focus"></select></div>
+    <div class="field"><label for="count">Number of questions</label><select id="count" name="count"><option value="3">3 questions</option><option value="5">5 questions</option><option value="8" selected>8 questions</option><option value="10">10 questions</option></select></div>
+  </div>
+  <div class="full-only">
+    <h2 class="mt" style="margin-top:28px">4. Make it about you <span class="badge primary" id="aiBadge">Personalised</span></h2>
+    <p class="muted small">Up to half the questions are written for you: about your own projects, and about what this job asks for.</p>
+    <div class="toggle-list mt">
+      <label class="toggle"><input type="checkbox" id="useResume" name="useResume"><span class="switch"></span><span><b>Ask about my resume</b><small id="resumeHint">Questions about your projects and experience</small></span></label>
+      <label class="toggle"><input type="checkbox" id="useJd"><span class="switch"></span><span><b>Use a job description</b><small>Paste a job post and we’ll ask about its requirements</small></span></label>
+    </div>
+    <div class="field hidden mt" id="jdField"><label for="jobDescription">Job description</label><textarea id="jobDescription" name="jobDescription" rows="6" maxlength="8000" placeholder="Paste the job post here: responsibilities, requirements, nice-to-haves…"></textarea><span class="hint" id="jdCount">0 / 8000</span></div>
+  </div>
+  <h2 class="mt" style="margin-top:28px"><span class="step-n">5.</span> Interviewer</h2>
+  <div class="toggle-list mt">
+    <label class="toggle"><input type="checkbox" id="followups" name="followups" checked><span class="switch"></span><span><b>Ask follow-up questions</b><small>If an answer is vague or misses something, the interviewer probes further, like a real one</small></span></label>
+    <label class="toggle"><input type="checkbox" id="readAloud" checked><span class="switch"></span><span><b>Read questions aloud</b><small>The interviewer speaks each question. You can switch this off during the interview</small></span></label>
+  </div>
   <div id="error" class="form-error hidden" role="alert"></div>
   <div class="summary-bar">
     <div class="row"><div class="icon-tile" data-icon="clock"></div><div><b>Time limit</b><p class="muted small" id="duration">20 minutes</p></div></div>

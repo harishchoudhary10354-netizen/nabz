@@ -6,6 +6,7 @@
 <title>Profile · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/profile.js"></script>
 </head>
 <body class="app">
@@ -26,6 +27,7 @@
         <div class="field"><label for="experience">Experience</label><select id="experience" name="experience"></select></div>
         <div class="field"><label for="difficulty">Default difficulty</label><select id="difficulty" name="difficulty"></select></div>
       </div>
+      <div class="field" id="goal" style="max-width:280px"><label for="weeklyGoal">Weekly practice goal</label><select id="weeklyGoal" name="weeklyGoal"></select><span class="hint">Interviews, drills and retries all count.</span></div>
       <button class="btn" data-busy="Saving…">Save changes</button>
     </form>
   </section>

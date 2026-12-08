@@ -141,15 +141,22 @@ const TECHNICAL = {
   ],
 };
 
+const MODEL_ANSWERS = require('./model-answers');
+
 function ensureCatalog(db) {
-  if (db.prepare('SELECT COUNT(*) n FROM job_roles').get().n > 0) return;
+  if (db.prepare('SELECT COUNT(*) n FROM job_roles').get().n > 0) {
+    // Fill in example answers for built-in questions that don't have one yet.
+    const set = db.prepare("UPDATE questions SET model_answer = ? WHERE text = ? AND model_answer = ''");
+    for (const [text, answer] of Object.entries(MODEL_ANSWERS)) set.run(answer, text);
+    return;
+  }
   const addRole = db.prepare('INSERT INTO job_roles (title, description, skills) VALUES (?, ?, ?)');
-  const addQ = db.prepare('INSERT INTO questions (role_id, category, topic, difficulty, text, keywords) VALUES (?, ?, ?, ?, ?, ?)');
+  const addQ = db.prepare('INSERT INTO questions (role_id, category, topic, difficulty, text, keywords, model_answer) VALUES (?, ?, ?, ?, ?, ?, ?)');
   db.transaction(() => {
-    for (const q of BEHAVIOURAL) addQ.run(null, q.category, q.topic, q.difficulty, q.text, JSON.stringify(q.keywords));
+    for (const q of BEHAVIOURAL) addQ.run(null, q.category, q.topic, q.difficulty, q.text, JSON.stringify(q.keywords), MODEL_ANSWERS[q.text] || '');
     for (const r of ROLES) {
       const id = Number(addRole.run(r.title, r.description, JSON.stringify(r.skills)).lastInsertRowid);
-      for (const q of TECHNICAL[r.title] || []) addQ.run(id, q.category, q.topic, q.difficulty, q.text, JSON.stringify(q.keywords));
+      for (const q of TECHNICAL[r.title] || []) addQ.run(id, q.category, q.topic, q.difficulty, q.text, JSON.stringify(q.keywords), MODEL_ANSWERS[q.text] || '');
     }
   })();
 }

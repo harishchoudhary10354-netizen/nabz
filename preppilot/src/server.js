@@ -18,6 +18,7 @@ const app = createApp(db, {
   secureCookies: prod,
   trustProxy: prod || process.env.TRUST_PROXY === '1',
   showResetLinks: !prod || process.env.SHOW_RESET_LINKS === '1',
+  demoEnabled: process.env.DEMO_ENABLED !== '0',
 });
 const server = app.listen(PORT, () => {
   console.log(`PrepPilot AI running on http://localhost:${PORT} (db: ${DB_FILE})`);

@@ -6,6 +6,7 @@
 <title>Roles &amp; questions · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/admin-jobs.js"></script>
 </head>
 <body class="app">
@@ -43,6 +44,7 @@
         <div class="field"><label for="qTopic">Topic</label><input id="qTopic" name="topic" type="text" maxlength="40" placeholder="e.g. SQL"></div>
       </div>
       <div class="field"><label for="qKw">Keywords a good answer mentions</label><input id="qKw" name="keywords" type="text" placeholder="e.g. index, join, query plan"><p class="hint">Comma-separated. Use a|b for alternatives. Used by the built-in scorer.</p></div>
+      <div class="field"><label for="qModel">Model answer <span class="muted">(optional)</span></label><textarea id="qModel" name="modelAnswer" rows="3" maxlength="2000" placeholder="How an excellent candidate would answer, in 60–110 words. Shown to candidates after the interview."></textarea></div>
       <button class="btn" data-busy="Adding…">Add question</button>
     </form>
   </div>

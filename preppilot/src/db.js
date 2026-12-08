@@ -115,6 +115,23 @@ const MIGRATIONS = [
      completed_at TEXT NOT NULL DEFAULT (datetime('now')),
      PRIMARY KEY (user_id, rec_key)
    );`,
+  // v2: follow-up questions, tailored questions, drills and retries, sharing, demo users, weekly goals.
+  `ALTER TABLE interviews ADD COLUMN kind TEXT NOT NULL DEFAULT 'full';
+   ALTER TABLE interviews ADD COLUMN focus TEXT NOT NULL DEFAULT '';
+   ALTER TABLE interviews ADD COLUMN job_description TEXT NOT NULL DEFAULT '';
+   ALTER TABLE interviews ADD COLUMN followups INTEGER NOT NULL DEFAULT 1;
+   ALTER TABLE interviews ADD COLUMN retry_of_answer INTEGER;
+   ALTER TABLE interviews ADD COLUMN share_token TEXT;
+   CREATE UNIQUE INDEX interviews_share ON interviews(share_token) WHERE share_token IS NOT NULL;
+   ALTER TABLE answers ADD COLUMN source TEXT NOT NULL DEFAULT 'bank';
+   ALTER TABLE answers ADD COLUMN model_answer TEXT NOT NULL DEFAULT '';
+   ALTER TABLE answers ADD COLUMN followup_q TEXT NOT NULL DEFAULT '';
+   ALTER TABLE answers ADD COLUMN followup_a TEXT NOT NULL DEFAULT '';
+   ALTER TABLE answers ADD COLUMN followup_sec INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE answers ADD COLUMN followup_done INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE questions ADD COLUMN model_answer TEXT NOT NULL DEFAULT '';
+   ALTER TABLE users ADD COLUMN weekly_goal INTEGER NOT NULL DEFAULT 3;
+   ALTER TABLE users ADD COLUMN is_demo INTEGER NOT NULL DEFAULT 0;`,
 ];
 
 // Wraps fn so it runs inside one transaction; nested calls join the outer one.

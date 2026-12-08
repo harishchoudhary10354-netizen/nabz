@@ -6,27 +6,30 @@
 <title>PrepPilot AI · Interview practice with instant feedback</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/landing.js"></script>
 </head>
 <body class="landing">
 <header class="topbar">
   <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></span>PrepPilot <small>AI</small></a>
-  <nav id="topnav"><a href="/login.html" class="btn ghost">Sign in</a><a href="/register.html" class="btn">Get started</a></nav>
+  <nav id="topnav"><button class="btn ghost icon-only" id="themeBtn" type="button"></button><a href="/login.html" class="btn ghost">Sign in</a><a href="/register.html" class="btn">Get started</a></nav>
 </header>
 <main>
   <section class="hero">
     <div>
       <span class="badge primary"><span class="dot"></span>Interview practice with instant feedback</span>
       <h1>Practise smarter.<br><span>Interview better.</span></h1>
-      <p class="lead">Run realistic video or voice mock interviews for your target role, get scored feedback on every answer, and track how your readiness improves.</p>
+      <p class="lead">An interviewer that speaks, listens and asks follow-up questions. Practise with questions written from your own resume and the job you want, then see exactly what a great answer sounds like.</p>
       <div class="hero-actions" id="heroActions">
         <a class="btn lg" href="/register.html">Start practising free</a>
-        <a class="btn secondary lg" href="/login.html">I have an account</a>
+        <button class="btn secondary lg" id="demoBtn" type="button" data-busy="Setting up the demo…">Try the demo, no sign-up</button>
       </div>
+      <p class="muted small mt-sm">Free · Works in your browser · Your video never leaves your device</p>
     </div>
     <div class="preview" aria-hidden="true">
       <div class="row-between"><span class="badge">Question 2 of 8 · Technical</span><span class="timer"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>14:12</span></div>
       <p class="q">Explain the difference between let, const and var in JavaScript.</p>
+      <div class="followup-chip"><span class="speaking-dot on"></span><span><b>Follow-up:</b> Can you give a concrete example of where you have used this?</span></div>
       <div class="callout"><b>Feedback · 89/100</b>Clear explanation of scope and hoisting. Add a short real-world example to finish strong.</div>
       <div class="meters">
         <div><div class="row-between"><span>Technical</span><b>92%</b></div><div class="meter"><i style="width:92%"></i></div></div>
@@ -37,13 +40,27 @@
   </section>
   <section class="features">
     <div class="inner">
-      <h2>Everything you need to prepare</h2>
+      <h2>Practice that feels like the real interview</h2>
       <p class="sub">From your resume to your final answer, PrepPilot shows you exactly what to work on next.</p>
       <div class="grid three">
-        <div class="feature"><div class="icon-tile"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></svg></div><h3>Video &amp; voice interviews</h3><p>Answer out loud with live transcription, or type. Questions match your role, level and difficulty.</p></div>
-        <div class="feature"><div class="icon-tile"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Scored feedback</h3><p>Every answer is rated on technical depth, communication, confidence and clarity, with specific fixes.</p></div>
-        <div class="feature"><div class="icon-tile"><svg class="i" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg></div><h3>Resume skill gaps</h3><p>Upload your resume to see which skills your target role expects and which ones you're missing.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="volume"></div><h3>An interviewer that talks back</h3><p>Questions are read aloud, your answer is transcribed live, and vague answers get a follow-up question, just like a real panel.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="file"></div><h3>Questions about you</h3><p>Paste a job description or use your resume, and get questions about your own projects and the job's requirements.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="chart"></div><h3>Scored, specific feedback</h3><p>Every answer is rated on technical depth, communication, confidence and clarity, with the key points you covered and missed.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="book"></div><h3>Model answers</h3><p>See what a strong answer sounds like for every question, side by side with yours, then retry it and beat your score.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="target"></div><h3>Topic drills</h3><p>Weak on closures or SQL joins? Run a short drill on just that topic until it sticks.</p></div>
+        <div class="feature"><div class="icon-tile" data-icon="flame"></div><h3>Streaks and weekly goals</h3><p>Build the habit with a practice streak, a weekly goal and a calendar of your sessions. Share any report with a mentor.</p></div>
       </div>
+    </div>
+  </section>
+  <section class="how">
+    <div class="inner">
+      <h2>How it works</h2>
+      <div class="grid three mt">
+        <div class="how-step"><span class="num">1</span><h3>Add your resume</h3><p>Upload a PDF or Word file. We find your skills and compare them with your target role.</p></div>
+        <div class="how-step"><span class="num">2</span><h3>Run a mock interview</h3><p>Pick video or voice, your role and level. Answer out loud; the interviewer follows up.</p></div>
+        <div class="how-step"><span class="num">3</span><h3>Improve every week</h3><p>Read your report, study the model answers, retry weak questions and watch your readiness climb.</p></div>
+      </div>
+      <div class="center mt-lg"><a class="btn lg" href="/register.html">Create your free account</a></div>
     </div>
   </section>
 </main>

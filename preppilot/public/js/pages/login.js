@@ -1,4 +1,6 @@
-import { api, qs, formData, showError, busy, param } from '../app.js';
+import { api, qs, formData, showError, busy, param, startDemo } from '../app.js';
+
+qs('#demoBtn').onclick = e => startDemo(e.currentTarget);
 
 const next = param('next');
 const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard.html';

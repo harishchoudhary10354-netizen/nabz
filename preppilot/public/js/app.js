@@ -83,6 +83,15 @@ const P = {
   sparkle: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   logo: '<path d="M4 18 10 6l4 8 2-4 4 8"/>',
+  volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  volumeOff: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  flame: '<path d="M12 21c4 0 7-2.7 7-6.8 0-3.9-2.6-6.3-4.3-8.7-.5 2.3-1.7 3.6-3.2 4.3C11.8 6.6 10.4 4.4 8 3c.3 3.5-3 6-3 11.2C5 18.3 8 21 12 21z"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  play: '<path d="m7 4 13 8-13 8z"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"/>',
 };
 export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`;
 export const brand = (href = '/') => `<a class="brand" href="${href}"><span class="brand-mark"><svg viewBox="0 0 24 24">${P.logo}</svg></span>PrepPilot <small>AI</small></a>`;
@@ -158,6 +167,7 @@ export async function initApp({ admin = false } = {}) {
       ${user.isAdmin ? `<div class="nav-label">Admin</div>${ADMIN_NAV.map(link).join('')}` : ''}</nav>
     <div class="sidebar-foot">
       <a class="user-chip" href="/profile.html"><span class="avatar">${esc(initials(user))}</span><span class="who"><b>${esc(user.firstName)} ${esc(user.lastName)}</b><span>${esc(user.email)}</span></span></a>
+      <button class="btn ghost sm theme-btn" id="themeBtn"></button>
       <button class="btn ghost sm logout" id="logoutBtn">${icon('logout')} Sign out</button>
     </div>`;
   const bar = document.createElement('div');
@@ -169,8 +179,33 @@ export async function initApp({ admin = false } = {}) {
   qs('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
   scrim.onclick = () => document.body.classList.remove('nav-open');
   qs('#logoutBtn').onclick = async () => { await api('POST', '/api/auth/logout'); location.href = '/login.html'; };
+  themeButton(qs('#themeBtn'));
+  if (user.isDemo) {
+    qs('main')?.insertAdjacentHTML('afterbegin', `<div class="demo-banner">${icon('sparkle')}<span><b>You’re exploring a demo account.</b> It comes with sample interviews and is deleted after a day.</span><a class="btn sm" href="/register.html" id="demoSignup">Create your free account</a></div>`);
+    qs('#demoSignup').onclick = async e => { e.preventDefault(); await api('POST', '/api/auth/logout'); location.href = '/register.html'; };
+  }
   document.body.classList.add('ready');
   return user;
+}
+
+// ---------- theme ----------
+export const theme = () => document.documentElement.dataset.theme || 'light';
+export function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('pp-theme', t); } catch { /* storage blocked */ }
+  window.dispatchEvent(new Event('themechange'));
+}
+export function themeButton(btn) {
+  if (!btn) return;
+  const paint = () => { const dark = theme() === 'dark'; btn.innerHTML = `${icon(dark ? 'sun' : 'moon')}<span>${dark ? 'Light mode' : 'Dark mode'}</span>`; btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); };
+  paint();
+  btn.onclick = () => { setTheme(theme() === 'dark' ? 'light' : 'dark'); paint(); };
+}
+
+// One-click demo: creates a throwaway account with sample data.
+export async function startDemo(btn) {
+  try { await busy(btn, () => api('POST', '/api/auth/demo')); location.href = '/dashboard.html'; }
+  catch (e) { toast(e.message, 'error'); }
 }
 
 export function emptyState({ iconName = 'sparkle', title, body = '', action = '' }) {

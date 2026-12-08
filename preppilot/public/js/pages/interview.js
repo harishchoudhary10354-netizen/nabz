@@ -2,35 +2,102 @@ import { api, qs, esc, icon, fmtClock, toast, confirmDialog, param, cap } from '
 
 const id = Number(param('id'));
 const isVideo = !!qs('#video');
-let iv, current, qStart = Date.now(), usedSpeech = false, deadline, finishing = false;
-let stream = null, camOn = true, listening = false, recog = null, audioCtx = null;
-const draftKey = pos => `pp-draft-${id}-${pos}`;
+let iv, current, phase = 'main', qStart = Date.now(), usedSpeech = false, deadline, finishing = false, firstName = '';
+let stream = null, camOn = true, listening = false, recog = null, audioCtx = null, micUsed = false;
+const draftKey = pos => `pp-draft-${id}-${pos}${phase === 'followup' ? '-f' : ''}`;
+const pending = q => !q.answered || (q.followupQ && !q.followupDone);
+
+// ---------- interviewer voice ----------
+// Questions are read aloud with the browser's built-in speech synthesis (nothing is sent anywhere).
+const TTS = 'speechSynthesis' in window;
+let voiceOn = TTS && localStorage.getItem('pp-voice') !== 'off', speaking = false;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+  const pref = [/natural|neural/i, /google (uk|us) english/i, /samantha|daniel|serena|aria|jenny|guy/i];
+  for (const re of pref) { const v = vs.find(x => re.test(x.name)); if (v) return v; }
+  return vs.find(v => v.lang === navigator.language) || vs[0] || null;
+}
+function setSpeaking(on) {
+  speaking = on;
+  qs('#speakDot').classList.toggle('on', on);
+  qs('#orb')?.classList.toggle('talking', on);
+  qs('#speakState').textContent = on ? 'Interviewer is speaking…' : phase === 'followup' ? 'Interviewer asked a follow-up' : 'Interviewer';
+}
+function say(text, { then } = {}) {
+  if (!TTS || !voiceOn) { then?.(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = pickVoice();
+  if (v) { u.voice = v; u.lang = v.lang; }
+  u.rate = 1; u.pitch = 1;
+  u.onstart = () => setSpeaking(true);
+  u.onend = () => { setSpeaking(false); then?.(); };
+  u.onerror = e => {
+    setSpeaking(false);
+    // Browsers block speech until the page has been clicked once.
+    if (e.error === 'not-allowed') { qs('#speakState').textContent = 'Press Repeat to hear the question'; qs('#repeatBtn').classList.add('pulse'); }
+    else if (e.error !== 'interrupted' && e.error !== 'canceled') then?.();
+  };
+  speechSynthesis.speak(u);
+}
+function hush() { if (TTS) speechSynthesis.cancel(); setSpeaking(false); }
+function setVoiceBtn() {
+  const b = qs('#voiceBtn');
+  b.innerHTML = `${icon(voiceOn ? 'volume' : 'volumeOff')}<span>${voiceOn ? 'Voice on' : 'Voice off'}</span>`;
+  b.setAttribute('aria-pressed', String(voiceOn));
+  qs('#repeatBtn').disabled = !voiceOn;
+}
+// After the question is read, start listening straight away if the candidate has been answering by voice.
+const handsFree = () => { if (micUsed && SR && !listening && !finishing) startListening(); };
+function ask(prefix = '') {
+  const text = phase === 'followup' ? current.followupQ : current.text;
+  say(prefix + text, { then: handsFree });
+}
 
 // ---------- question flow ----------
-function show() {
+function show({ prefix = '' } = {}) {
   const total = iv.questions.length;
-  current = iv.questions.find(q => !q.answered);
+  current = iv.questions.find(pending);
   if (!current) return finish();
+  phase = current.answered ? 'followup' : 'main';
   const n = current.position;
-  qs('#dots').innerHTML = iv.questions.map(q => `<i class="${q.answered ? 'done' : q.position === n ? 'current' : ''}"></i>`).join('');
-  qs('#qNum').textContent = `Question ${n} of ${total}`;
-  qs('#qMeta').textContent = `${cap(current.category)}${current.topic ? ` · ${current.topic}` : ''}`;
-  qs('#qText').textContent = current.text;
+  qs('#dots').innerHTML = iv.questions.map(q => `<i class="${!pending(q) ? 'done' : q.position === n ? 'current' : ''}"></i>`).join('');
+  qs('#qNum').textContent = `Question ${n} of ${total}${phase === 'followup' ? ' · Follow-up' : ''}`;
+  const src = { resume: 'From your resume', jd: 'From the job description' }[current.source];
+  qs('#qMeta').textContent = [cap(current.category), current.topic, src].filter(Boolean).join(' · ');
+  qs('#fuCtx').classList.toggle('hidden', phase !== 'followup');
+  qs('#fuCtx').textContent = phase === 'followup' ? `Following up on: ${current.text}` : '';
+  qs('#qText').textContent = phase === 'followup' ? current.followupQ : current.text;
   qs('#answer').value = localStorage.getItem(draftKey(n)) || '';
   qs('#interim').textContent = '';
-  qs('#nextBtn').textContent = n === total ? 'Save & finish' : 'Save & next';
+  const last = n === total && phase === 'followup' || n === total && !iv.followups;
+  qs('#nextBtn').textContent = last ? 'Save & finish' : 'Save & next';
+  qs('#skipBtn').textContent = phase === 'followup' ? 'Skip follow-up' : 'Skip question';
   qStart = Date.now(); usedSpeech = false;
+  setSpeaking(false);
   qs('#answer').focus({ preventScroll: true });
+  ask(prefix);
 }
 
 async function save(skipped) {
   stopListening();
+  hush();
   const answer = qs('#answer').value.trim();
   if (!skipped && !answer) { toast('Answer the question, or choose Skip', 'error'); return false; }
-  const durationSec = usedSpeech ? Math.min(3600, Math.round((Date.now() - qStart) / 1000)) : 0;
-  await api('PUT', `/api/interviews/${id}/answers/${current.position}`, skipped ? { skipped: true } : { answer, durationSec });
-  localStorage.removeItem(draftKey(current.position));
+  const durationSec = usedSpeech ? Math.min(phase === 'followup' ? 1800 : 3600, Math.round((Date.now() - qStart) / 1000)) : 0;
+  const pos = current.position;
+  if (phase === 'followup') {
+    await api('PUT', `/api/interviews/${id}/answers/${pos}/followup`, skipped ? { skipped: true } : { answer, durationSec });
+    localStorage.removeItem(draftKey(pos));
+    current.followupDone = true;
+    return true;
+  }
+  if (iv.followups && !skipped) { qs('#speakState').textContent = 'Interviewer is thinking…'; qs('#speakDot').classList.add('thinking'); }
+  const r = await api('PUT', `/api/interviews/${id}/answers/${pos}`, skipped ? { skipped: true, final: true } : { answer, durationSec, final: true })
+    .finally(() => qs('#speakDot').classList.remove('thinking'));
+  localStorage.removeItem(draftKey(pos));
   current.answered = true;
+  if (r.followup) { current.followupQ = r.followup; current.followupDone = false; }
   return true;
 }
 
@@ -45,7 +112,15 @@ async function next(skipped) {
 async function finish({ saveCurrent = false } = {}) {
   if (finishing) return;
   finishing = true;
-  try { if (saveCurrent && current && qs('#answer').value.trim()) await save(false); } catch { /* still finish */ }
+  hush();
+  try {
+    if (saveCurrent && current && qs('#answer').value.trim()) {
+      stopListening();
+      const answer = qs('#answer').value.trim();
+      if (phase === 'followup') await api('PUT', `/api/interviews/${id}/answers/${current.position}/followup`, { answer });
+      else await api('PUT', `/api/interviews/${id}/answers/${current.position}`, { answer });
+    }
+  } catch { /* still finish */ }
   stopMedia();
   location.href = `/reports/processing.html?id=${id}`;
 }
@@ -72,6 +147,8 @@ function setMic(on) {
 }
 function startListening() {
   if (!SR) return;
+  hush();
+  micUsed = true;
   recog = new SR();
   recog.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US';
   recog.continuous = true;
@@ -157,11 +234,19 @@ try {
   else if ((iv.mode === 'voice') === isVideo) { location.replace(`/interview/${iv.mode === 'voice' ? 'voice-interview' : 'interview-room'}.html?id=${id}`); }
   else {
     document.title = `${iv.roleTitle} interview · PrepPilot AI`;
-    qs('#roleBadge').textContent = `${iv.roleTitle} · ${cap(iv.difficulty)}`;
+    const kind = iv.kind === 'retry' ? 'Retry' : iv.kind === 'drill' ? `Drill · ${iv.focus}` : cap(iv.difficulty);
+    qs('#roleBadge').textContent = `${iv.roleTitle} · ${kind}`;
+    try { firstName = (await api('GET', '/api/session')).user?.firstName || ''; } catch { /* greeting is optional */ }
     deadline = Date.now() + (iv.timeLimitSec * 1000 - (iv.serverNow - iv.startedAt));
     setMic(false);
     if (!SR) { qs('#micBtn').disabled = true; qs('#micHint').textContent = 'Live transcription needs Chrome or Edge. Type your answer instead.'; }
-    show();
+    if (!TTS) { qs('#voiceBtn').disabled = true; qs('#voiceBtn').title = 'This browser cannot read questions aloud'; voiceOn = false; }
+    setVoiceBtn();
+    qs('#voiceBtn').onclick = () => { voiceOn = !voiceOn; localStorage.setItem('pp-voice', voiceOn ? 'on' : 'off'); setVoiceBtn(); if (!voiceOn) hush(); else ask(); };
+    qs('#repeatBtn').onclick = () => { qs('#repeatBtn').classList.remove('pulse'); stopListening(); ask(); };
+    const fresh = iv.questions.every(q => !q.answered);
+    const greeting = iv.kind === 'retry' ? 'Let’s try this one again. ' : fresh ? `Hi${firstName ? ` ${firstName}` : ''}, thanks for joining. Let’s begin. ` : '';
+    show({ prefix: greeting });
     tick();
     startMedia();
     qs('#micBtn').onclick = () => (listening ? stopListening() : startListening());
@@ -183,7 +268,7 @@ try {
       };
       qs('#retryBtn').onclick = startMedia;
     }
-    window.addEventListener('pagehide', stopMedia);
+    window.addEventListener('pagehide', () => { hush(); stopMedia(); });
   }
 } catch (e) {
   document.body.innerHTML = `<main class="center-screen"><div class="process-card card"><h1>Can’t open this interview</h1><p class="muted mt-sm">${esc(e.message)}</p><p class="mt"><a class="btn" href="/interview/interview-config.html">Start a new interview</a></p></div></main>`;

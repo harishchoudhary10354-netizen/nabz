@@ -6,6 +6,7 @@
 <title>Voice interview · PrepPilot AI</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/style.css">
+<script src="/js/theme.js"></script>
 <script type="module" src="/js/pages/interview.js"></script>
 </head>
 <body class="room">
@@ -16,10 +17,12 @@
 <main class="room-body voice">
   <section class="card">
     <div class="progress-dots" id="dots"></div>
+    <div class="interviewer-bar" id="interviewerBar"><span class="speaking-dot" id="speakDot" aria-hidden="true"></span><span class="small muted" id="speakState">Interviewer</span><span class="grow"></span><button type="button" class="btn ghost sm" id="repeatBtn" title="Hear the question again">Repeat</button><button type="button" class="btn ghost sm" id="voiceBtn" aria-pressed="true">Voice on</button></div>
     <div class="voice-stage">
-      <div class="ai-orb">AI</div>
+      <div class="ai-orb" id="orb">AI</div>
       <span class="eyebrow" id="qNum">Loading…</span>
       <p class="muted small" id="qMeta"></p>
+      <p class="followup-ctx hidden" id="fuCtx"></p>
       <h1 class="question" id="qText"></h1>
       <div class="level" id="level" aria-hidden="true"></div>
       <button class="mic-btn big" id="micBtn" aria-label="Start answering"></button>

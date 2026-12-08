@@ -1,10 +1,45 @@
-import { api, initApp, qs, esc, icon, fmtDate, fmtDuration, scoreLabel, tone, scorePill, cap, param, emptyState, fail, confirmDialog, toast } from '../app.js';
+import { api, initApp, qs, esc, icon, fmtDate, scorePill, param, emptyState, fail, confirmDialog, toast, busy } from '../app.js';
+import { scoreHero, scoreSections, kindLabel, SOURCE } from '../report-view.js';
 
-const ring = s => {
-  const c = 2 * Math.PI * 56;
-  return `<div class="ring"><svg viewBox="0 0 132 132"><circle class="track" cx="66" cy="66" r="56"/><circle class="val" cx="66" cy="66" r="56" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - s / 100)}"/></svg>
-    <div class="num"><b>${s}</b><span>out of 100</span></div></div>`;
-};
+function retryBanner(iv) {
+  const r = iv.retryOf, now = iv.score;
+  if (!r) return '';
+  const d = now - (r.score ?? 0);
+  return `<section class="card retry-compare">
+    <div><span class="eyebrow">Retry result</span><h2 class="mt-sm">${d > 0 ? `You improved by ${d} points` : d === 0 ? 'Same score as last time' : `${-d} points lower than last time`}</h2>
+      <p class="muted small">Compared with your first attempt on ${fmtDate(r.date)}.</p></div>
+    <div class="compare"><div><span class="small muted">First attempt</span><b>${r.score ?? 0}</b></div>${icon('arrow')}<div><span class="small muted">This attempt</span><b class="${d > 0 ? 'up' : ''}">${now}</b></div></div>
+    <a class="btn secondary sm" href="/reports/performance-report.html?id=${r.interviewId}">View first attempt</a>
+  </section>`;
+}
+
+async function shareDialog(iv) {
+  const d = document.createElement('dialog');
+  const render = token => {
+    const url = token ? `${location.origin}/r/${token}` : '';
+    d.innerHTML = `<div class="dlg-head"><h2>Share this report</h2></div><div class="dlg-body">
+      <p class="muted">Anyone with the link can see this report, your first name and your answers. They can’t see your email, resume or other interviews. Great for getting advice from a mentor or friend.</p>
+      ${token ? `<div class="copy-row mt"><input readonly value="${esc(url)}" aria-label="Share link"><button type="button" class="btn" id="copyBtn">${icon('copy')} Copy</button></div>
+        <p class="mt"><button type="button" class="btn ghost sm" id="unshareBtn">Turn off this link</button></p>`
+      : `<p class="mt"><button type="button" class="btn" id="makeBtn" data-busy="Creating link…">${icon('share')} Create share link</button></p>`}</div>
+      <div class="dlg-foot"><button type="button" class="btn secondary" id="doneBtn">Done</button></div>`;
+    qs('#doneBtn', d).onclick = () => d.close();
+    qs('#copyBtn', d)?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { qs('input', d).select(); toast('Press Ctrl+C to copy'); }
+    });
+    qs('#makeBtn', d)?.addEventListener('click', async e => { const r = await busy(e.currentTarget, () => api('POST', `/api/interviews/${iv.id}/share`)); iv.shareToken = r.token; render(r.token); });
+    qs('#unshareBtn', d)?.addEventListener('click', async () => { await api('DELETE', `/api/interviews/${iv.id}/share`); iv.shareToken = null; toast('Link turned off'); render(null); });
+  };
+  render(iv.shareToken);
+  document.body.append(d);
+  d.addEventListener('close', () => d.remove());
+  d.showModal();
+}
+
+export async function retry(answerId, btn) {
+  const { interview } = await (btn ? busy(btn, () => api('POST', '/api/interviews/retry', { answerId })) : api('POST', '/api/interviews/retry', { answerId }));
+  location.href = `/interview/${interview.mode === 'voice' ? 'voice-interview' : 'interview-room'}.html?id=${interview.id}`;
+}
 
 try {
   await initApp();
@@ -20,44 +55,28 @@ try {
   }
   const { interview: iv } = await api('GET', `/api/interviews/${id}`);
   if (iv.status === 'in_progress' || iv.status === 'evaluating') { location.replace(`/reports/processing.html?id=${id}`); throw null; }
-  const s = iv.scores, m = iv.metrics;
-  const dims = [['Technical', s.technical], ['Communication', s.communication], ['Confidence', s.confidence], ['Clarity', s.clarity]];
+  const weakest = iv.questions.filter(q => q.score != null).sort((a, b) => a.score - b.score)[0];
   document.title = `${iv.roleTitle} report · PrepPilot AI`;
   qs('#content').innerHTML = `
     <div class="page-head">
-      <div><div class="crumbs"><a href="/reports/history.html">Reports</a> / ${fmtDate(iv.completedAt)}</div><h1>${esc(iv.roleTitle)} interview</h1>
-        <p>${cap(iv.mode)} interview · ${cap(iv.difficulty)} · ${esc(iv.experience)} · ${fmtDuration(iv.durationSec)}</p></div>
-      <div class="row no-print"><button class="btn secondary" id="printBtn">${icon('download')} Export PDF</button><a class="btn" href="/interview/interview-config.html">Practise again</a></div>
+      <div><div class="crumbs"><a href="/reports/history.html">Reports</a> / ${fmtDate(iv.completedAt)}</div><h1>${esc(iv.roleTitle)}${iv.kind === 'full' ? ' interview' : ''}</h1>
+        <p>${kindLabel(iv)} · ${esc(iv.difficulty)} · ${esc(iv.experience)}</p></div>
+      <div class="row no-print"><button class="btn secondary" id="shareBtn">${icon('share')} Share</button><button class="btn secondary" id="printBtn">${icon('download')} PDF</button><a class="btn" href="/interview/interview-config.html">Practise again</a></div>
     </div>
-    <section class="card">
-      <div class="score-hero">${ring(iv.score)}
-        <div class="grow"><span class="badge ${tone(iv.score)}">${scoreLabel(iv.score)}</span>
-          <h2 class="mt-sm">${iv.score >= 70 ? 'Great work. You’re interview-ready in several areas.' : iv.score >= 50 ? 'Solid foundation, with clear areas to improve.' : 'A good starting point. Focus on the fixes below.'}</h2>
-          <p class="muted mt-sm">${esc(iv.summary)}</p>
-          <p class="tiny muted mt">${iv.evaluator === 'claude' ? 'Scored by Claude (AI).' : 'Scored by PrepPilot’s built-in rules (keywords, structure, length, filler words and pace).'}</p></div>
-      </div>
-    </section>
-    <div class="stats mt">${dims.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v ?? 0}<small>%</small></div><div class="d">${scoreLabel(v ?? 0)}</div></div>`).join('')}</div>
-    <div class="grid two">
-      <section class="card"><div class="card-head"><div><h2>Score by skill</h2><p>Averaged across answered questions</p></div></div>
-        <div class="bars">${dims.map(([k, v]) => `<div class="bar" title="${k}: ${v ?? 0}%"><span class="val">${v ?? 0}</span><i style="height:${v ?? 0}%"></i></div>`).join('')}</div>
-        <div class="bar-labels">${dims.map(([k]) => `<span>${k}</span>`).join('')}</div></section>
-      <section class="card"><div class="card-head"><div><h2>Delivery</h2><p>How you answered</p></div></div>
-        <div class="kv">
-          <div><span>Questions answered</span><b>${m.answered ?? 0} of ${iv.questions.length}</b></div>
-          <div><span>Words spoken or written</span><b>${m.words ?? 0}</b></div>
-          <div><span>Speaking pace</span><b>${m.wpm ? `${m.wpm} wpm <span class="badge ${m.wpm >= 110 && m.wpm <= 170 ? 'good' : 'warn'}">${m.wpm < 110 ? 'Slow' : m.wpm > 170 ? 'Fast' : 'Good'}</span>` : '<span class="muted">Typed answers</span>'}</b></div>
-          <div><span>Filler words</span><b>${m.fillers ?? 0} <span class="badge ${(m.fillers ?? 0) <= (m.words || 1) / 50 ? 'good' : 'warn'}">${(m.fillers ?? 0) <= (m.words || 1) / 50 ? 'Low' : 'High'}</span></b></div>
-          <div><span>Time taken</span><b>${fmtDuration(iv.durationSec)}</b></div>
-        </div></section>
-    </div>
+    ${retryBanner(iv)}
+    ${scoreHero(iv)}
+    ${weakest && weakest.score < 75 && iv.kind !== 'retry' ? `<section class="card next-step no-print"><div class="icon-tile">${icon('refresh')}</div><div class="grow"><b>Quickest win: retry “${esc(weakest.text)}”</b><p class="muted small">It scored ${weakest.score}/100. Read the model answer first, then try again and compare.</p></div>
+      <a class="btn secondary" href="/reports/question-feedback.html?id=${iv.id}&q=${weakest.position}">See model answer</a><button class="btn" id="retryWeakBtn" data-busy="Starting…">Retry now</button></section>` : ''}
+    ${scoreSections(iv)}
     <section class="card flush mt">
-      <div class="card-head" style="padding-bottom:16px"><div><h2>Question-by-question feedback</h2><p>Select a question for detailed coaching</p></div></div>
+      <div class="card-head" style="padding-bottom:16px"><div><h2>Question-by-question feedback</h2><p>Select a question to see detailed coaching and a model answer</p></div></div>
       ${iv.questions.map(q => `<a class="q-row" href="/reports/question-feedback.html?id=${iv.id}&q=${q.position}"><span class="n">${q.position}</span>
-        <span class="txt"><b>${esc(q.text)}</b><span>${q.skipped ? 'Skipped' : esc(q.feedback?.strengths?.[0] || q.feedback?.improvements?.[0] || '')}</span></span>${scorePill(q.score)}${icon('arrow')}</a>`).join('')}
+        <span class="txt"><b>${esc(q.text)}</b><span>${SOURCE[q.source] ? `<em class="src">${SOURCE[q.source]}</em> · ` : ''}${q.followupQ ? '<em class="src">Follow-up asked</em> · ' : ''}${q.skipped ? 'Skipped' : esc(q.feedback?.strengths?.[0] || q.feedback?.improvements?.[0] || '')}</span></span>${scorePill(q.score)}${icon('arrow')}</a>`).join('')}
     </section>
     <p class="center mt no-print"><button class="btn ghost sm" id="deleteBtn">${icon('trash')} Delete this report</button></p>`;
   qs('#printBtn').onclick = () => window.print();
+  qs('#shareBtn').onclick = () => shareDialog(iv);
+  if (qs('#retryWeakBtn')) qs('#retryWeakBtn').onclick = e => retry(weakest.answerId, e.currentTarget).catch(err => toast(err.message, 'error'));
   qs('#deleteBtn').onclick = async () => {
     if (!await confirmDialog({ title: 'Delete this report?', body: 'The interview and its feedback will be removed from your history.', confirm: 'Delete', danger: true })) return;
     await api('DELETE', `/api/interviews/${iv.id}`);

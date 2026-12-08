@@ -26,7 +26,7 @@ function openRole(role) {
 async function loadQuestions() {
   const { questions } = await api('GET', `/api/admin/roles/${qRole}/questions`);
   qs('#qList').innerHTML = questions.length ? `<div class="table-wrap"><table><thead><tr><th>Question</th><th>Type</th><th>Level</th><th></th></tr></thead><tbody>
-    ${questions.map(x => `<tr class="${x.active ? '' : 'muted'}"><td>${esc(x.text)}<span class="sub">${x.keywords.map(esc).join(', ')}</span></td><td>${cap(x.category)}${x.topic ? `<span class="sub">${esc(x.topic)}</span>` : ''}</td><td>${cap(x.difficulty)}</td>
+    ${questions.map(x => `<tr class="${x.active ? '' : 'muted'}"><td>${esc(x.text)}<span class="sub">${x.keywords.map(esc).join(', ')}</span>${x.model_answer ? '<span class="sub">✓ Model answer</span>' : ''}</td><td>${cap(x.category)}${x.topic ? `<span class="sub">${esc(x.topic)}</span>` : ''}</td><td>${cap(x.difficulty)}</td>
       <td class="num"><button class="btn ${x.active ? 'ghost' : 'secondary'} sm" data-q="${x.id}" data-v="${x.active ? 0 : 1}">${x.active ? 'Disable' : 'Enable'}</button></td></tr>`).join('')}</tbody></table></div>`
     : '<p class="muted">No questions yet. Add the first one below.</p>';
 }
@@ -75,7 +75,7 @@ try {
     if (qRole === 'general') f.category = 'behavioural';
     try {
       await busy(e.submitter, () => api('POST', `/api/admin/roles/${qRole}/questions`, f));
-      e.target.text.value = ''; e.target.keywords.value = ''; e.target.topic.value = '';
+      e.target.text.value = ''; e.target.keywords.value = ''; e.target.topic.value = ''; e.target.modelAnswer.value = '';
       toast('Question added');
       await loadQuestions(); await load();
     } catch (err) { showError(qs('#qError'), err); }
