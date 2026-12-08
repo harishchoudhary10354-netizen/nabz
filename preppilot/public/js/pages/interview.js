@@ -1,4 +1,4 @@
-import { api, qs, esc, icon, fmtClock, toast, confirmDialog, param, cap } from '../app.js';
+import { api, qs, esc, icon, fmtClock, toast, confirmDialog, param, cap, speechSupport, markSpeechBroken, SPEECH_HELP } from '../app.js';
 
 const id = Number(param('id'));
 const isVideo = !!qs('#video');
@@ -137,7 +137,24 @@ function tick() {
 }
 
 // ---------- speech to text ----------
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let { SR, reason: srReason } = speechSupport();
+// Switch the answer area to typing, explaining why, with a way to try the microphone again.
+function speechUnavailable(reason) {
+  SR = null; srReason = reason;
+  setMic(false);
+  qs('#micBtn').disabled = true;
+  qs('#answer').focus({ preventScroll: true });
+  qs('#micHint').innerHTML = `${esc(SPEECH_HELP[reason])}${reason === 'network' ? ' <button type="button" class="link-btn" id="srRetry">Try the microphone again</button>' : ''}`;
+  const retry = qs('#srRetry');
+  if (retry) retry.onclick = () => {
+    markSpeechBroken(false);
+    ({ SR, reason: srReason } = speechSupport());
+    if (!SR) return speechUnavailable(srReason);
+    qs('#micBtn').disabled = false;
+    qs('#micHint').textContent = 'Or type your answer in the box.';
+    startListening();
+  };
+}
 function setMic(on) {
   const b = qs('#micBtn');
   b.classList.toggle('on', on);
@@ -168,8 +185,15 @@ function startListening() {
     qs('#interim').textContent = interim;
   };
   recog.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { listening = false; toast('Microphone access was blocked. Allow it in your browser settings, or type your answer.', 'error'); }
-    else if (e.error === 'network') { listening = false; toast('Speech recognition needs an internet connection. You can type instead.', 'error'); }
+    if (e.error === 'not-allowed') { listening = false; toast('Microphone access was blocked. Allow it in your browser’s site settings, or type your answer.', 'error'); }
+    else if (e.error === 'audio-capture') { listening = false; toast('No microphone was found. Connect one, or type your answer.', 'error'); }
+    else if (e.error === 'network' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') {
+      // The speech service is unreachable from this browser: stop retrying for the rest of the session.
+      listening = false;
+      markSpeechBroken();
+      speechUnavailable('network');
+      toast('Live transcription isn’t available here. You can type your answer.', 'error');
+    }
   };
   // Chrome stops after a pause; keep going until the user presses stop.
   recog.onend = () => { if (listening) { try { recog.start(); } catch { /* already started */ } } else setMic(false); };
@@ -239,7 +263,7 @@ try {
     try { firstName = (await api('GET', '/api/session')).user?.firstName || ''; } catch { /* greeting is optional */ }
     deadline = Date.now() + (iv.timeLimitSec * 1000 - (iv.serverNow - iv.startedAt));
     setMic(false);
-    if (!SR) { qs('#micBtn').disabled = true; qs('#micHint').textContent = 'Live transcription needs Chrome or Edge. Type your answer instead.'; }
+    if (!SR) speechUnavailable(srReason);
     if (!TTS) { qs('#voiceBtn').disabled = true; qs('#voiceBtn').title = 'This browser cannot read questions aloud'; voiceOn = false; }
     setVoiceBtn();
     qs('#voiceBtn').onclick = () => { voiceOn = !voiceOn; localStorage.setItem('pp-voice', voiceOn ? 'on' : 'off'); setVoiceBtn(); if (!voiceOn) hush(); else ask(); };

@@ -188,6 +188,27 @@ export async function initApp({ admin = false } = {}) {
   return user;
 }
 
+// ---------- speech-to-text support ----------
+// Live transcription uses the browser's speech service. Chrome and Edge include it. Browsers built on
+// Chromium without it (VS Code's built-in browser and other Electron apps, Brave) expose the API but
+// every attempt fails with a "network" error, so treat them as unsupported up front.
+const SR_BROKEN = 'pp-sr-broken';
+export function speechSupport() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return { SR: null, reason: 'unsupported' };
+  if (/\bElectron\//.test(navigator.userAgent)) return { SR: null, reason: 'embedded' };
+  if (navigator.brave) return { SR: null, reason: 'brave' };
+  if (sessionStorage.getItem(SR_BROKEN)) return { SR: null, reason: 'network' };
+  return { SR, reason: null };
+}
+export const markSpeechBroken = (broken = true) => { if (broken) sessionStorage.setItem(SR_BROKEN, '1'); else sessionStorage.removeItem(SR_BROKEN); };
+export const SPEECH_HELP = {
+  unsupported: 'Live transcription isn’t available in this browser. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
+  embedded: 'Live transcription doesn’t work in built-in browsers such as VS Code’s. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
+  brave: 'Brave blocks the speech service that live transcription needs. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
+  network: 'Live transcription couldn’t reach your browser’s speech service. It needs Google Chrome or Microsoft Edge with an internet connection. You can type your answers instead.',
+};
+
 // ---------- theme ----------
 export const theme = () => document.documentElement.dataset.theme || 'light';
 export function setTheme(t) {

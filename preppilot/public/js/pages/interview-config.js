@@ -1,4 +1,4 @@
-import { api, initApp, qs, qsa, icon, fillSelect, showError, busy, cap, esc, fail, param } from '../app.js';
+import { api, initApp, qs, qsa, icon, fillSelect, showError, busy, cap, esc, fail, param, speechSupport, SPEECH_HELP } from '../app.js';
 
 try {
   const user = await initApp();
@@ -19,8 +19,9 @@ try {
     qs('#useResume').disabled = true;
     qs('#resumeHint').innerHTML = `<a href="/resume/resume-upload.html">Upload your resume</a> to get questions about your own projects`;
   }
-  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
-    qs('#resumeNotice').innerHTML = `<div class="callout" style="margin-bottom:20px"><b>Live transcription isn’t available in this browser</b>You can still practise by typing your answers. For spoken answers, use ${esc('Chrome or Edge')}.</div>`;
+  const speech = speechSupport();
+  if (!speech.SR) {
+    qs('#resumeNotice').innerHTML = `<div class="callout warn" style="margin-bottom:20px"><b>You’ll need to type your answers in this browser</b>${esc(SPEECH_HELP[speech.reason])}</div>`;
   }
   if (!('speechSynthesis' in window)) { qs('#readAloud').checked = false; qs('#readAloud').disabled = true; }
   else qs('#readAloud').checked = localStorage.getItem('pp-voice') !== 'off';
