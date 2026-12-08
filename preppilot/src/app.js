@@ -620,7 +620,8 @@ function createApp(db, { secureCookies = false, trustProxy = false, showResetLin
   });
 
   // ---------- pages ----------
-  app.get('/healthz', (_req, res) => res.json({ ok: true }));
+  const VERSION = require('../package.json').version;
+  app.get('/healthz', (_req, res) => res.json({ ok: true, version: VERSION }));
   app.get('/r/:token', (req, res) => res.redirect(302, `/shared?t=${encodeURIComponent(req.params.token)}`));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'], maxAge: secureCookies ? '1h' : 0 }));

@@ -1,6 +1,6 @@
 {
   "name": "preppilot-ai",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
   "description": "PrepPilot AI: mock interviews with automated feedback, resume analysis and career tracking.",
   "main": "src/server.js",

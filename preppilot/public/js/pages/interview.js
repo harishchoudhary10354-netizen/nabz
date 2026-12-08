@@ -1,4 +1,4 @@
-import { api, qs, esc, icon, fmtClock, toast, confirmDialog, param, cap, speechSupport, markSpeechBroken, SPEECH_HELP } from '../app.js';
+import { api, qs, esc, icon, fmtClock, toast, confirmDialog, param, cap, speechSupport, markSpeechBroken, markSpeechLocal, onDeviceSpeech, installOnDeviceSpeech, SPEECH_LANG, SPEECH_HELP } from '../app.js';
 
 const id = Number(param('id'));
 const isVideo = !!qs('#video');
@@ -137,24 +137,58 @@ function tick() {
 }
 
 // ---------- speech to text ----------
-let { SR, reason: srReason } = speechSupport();
-// Switch the answer area to typing, explaining why, with a way to try the microphone again.
+let { SR, reason: srReason, local: srLocal } = speechSupport();
+const enableMic = () => {
+  qs('#micBtn').disabled = false;
+  qs('#micHint').textContent = srLocal ? 'Transcribed on this device. You can also type.' : 'Or type your answer in the box.';
+};
+// Switch the answer area to typing, explaining why, with a way to get the microphone back.
 function speechUnavailable(reason) {
   SR = null; srReason = reason;
   setMic(false);
   qs('#micBtn').disabled = true;
   qs('#answer').focus({ preventScroll: true });
-  qs('#micHint').innerHTML = `${esc(SPEECH_HELP[reason])}${reason === 'network' ? ' <button type="button" class="link-btn" id="srRetry">Try the microphone again</button>' : ''}`;
-  const retry = qs('#srRetry');
-  if (retry) retry.onclick = () => {
+  const action = reason === 'download' ? '<button type="button" class="link-btn" id="srInstall">Download and use the microphone</button>'
+    : reason === 'network' ? '<button type="button" class="link-btn" id="srRetry">Try the microphone again</button>' : '';
+  qs('#micHint').innerHTML = `${esc(SPEECH_HELP[reason])} ${action}`;
+  if (qs('#srRetry')) qs('#srRetry').onclick = () => {
     markSpeechBroken(false);
-    ({ SR, reason: srReason } = speechSupport());
+    ({ SR, reason: srReason, local: srLocal } = speechSupport());
     if (!SR) return speechUnavailable(srReason);
-    qs('#micBtn').disabled = false;
-    qs('#micHint').textContent = 'Or type your answer in the box.';
+    enableMic();
     startListening();
   };
+  if (qs('#srInstall')) qs('#srInstall').onclick = async e => {
+    e.currentTarget.disabled = true;
+    e.currentTarget.textContent = 'Downloading… this can take a minute';
+    if (await installOnDeviceSpeech()) {
+      useOnDevice();
+      toast('On-device transcription is ready');
+      startListening();
+    } else speechUnavailable('network');
+  };
 }
+function useOnDevice() {
+  markSpeechLocal();
+  markSpeechBroken(false);
+  ({ SR, reason: srReason, local: srLocal } = speechSupport());
+  enableMic();
+}
+// The online speech service failed: fall back to on-device transcription where the browser has it.
+async function serviceFailed() {
+  const status = srLocal ? 'unavailable' : await onDeviceSpeech();
+  if (status === 'available') {
+    useOnDevice();
+    toast('Switched to on-device transcription');
+    startListening();
+    return;
+  }
+  if (srLocal) markSpeechLocal(false);
+  markSpeechBroken();
+  speechUnavailable(status === 'downloadable' || status === 'downloading' ? 'download' : 'network');
+  if (!qs('#srInstall')) toast('Live transcription isn’t available here. You can type your answer.', 'error');
+}
+
 function setMic(on) {
   const b = qs('#micBtn');
   b.classList.toggle('on', on);
@@ -167,7 +201,8 @@ function startListening() {
   hush();
   micUsed = true;
   recog = new SR();
-  recog.lang = /^en/i.test(navigator.language) ? navigator.language : 'en-US';
+  recog.lang = SPEECH_LANG;
+  if (srLocal) recog.processLocally = true;
   recog.continuous = true;
   recog.interimResults = true;
   recog.onresult = e => {
@@ -188,11 +223,9 @@ function startListening() {
     if (e.error === 'not-allowed') { listening = false; toast('Microphone access was blocked. Allow it in your browser’s site settings, or type your answer.', 'error'); }
     else if (e.error === 'audio-capture') { listening = false; toast('No microphone was found. Connect one, or type your answer.', 'error'); }
     else if (e.error === 'network' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') {
-      // The speech service is unreachable from this browser: stop retrying for the rest of the session.
+      // The speech service can't be used from this browser: stop retrying and try on-device instead.
       listening = false;
-      markSpeechBroken();
-      speechUnavailable('network');
-      toast('Live transcription isn’t available here. You can type your answer.', 'error');
+      serviceFailed();
     }
   };
   // Chrome stops after a pause; keep going until the user presses stop.
@@ -263,7 +296,11 @@ try {
     try { firstName = (await api('GET', '/api/session')).user?.firstName || ''; } catch { /* greeting is optional */ }
     deadline = Date.now() + (iv.timeLimitSec * 1000 - (iv.serverNow - iv.startedAt));
     setMic(false);
-    if (!SR) speechUnavailable(srReason);
+    if (!SR) {
+      speechUnavailable(srReason);
+      // Failed earlier this session: offer on-device transcription straight away if the browser has it.
+      if (srReason === 'network') onDeviceSpeech().then(st => { if (st === 'available') useOnDevice(); else if (st === 'downloadable' || st === 'downloading') speechUnavailable('download'); });
+    } else if (srLocal) enableMic();
     if (!TTS) { qs('#voiceBtn').disabled = true; qs('#voiceBtn').title = 'This browser cannot read questions aloud'; voiceOn = false; }
     setVoiceBtn();
     qs('#voiceBtn').onclick = () => { voiceOn = !voiceOn; localStorage.setItem('pp-voice', voiceOn ? 'on' : 'off'); setVoiceBtn(); if (!voiceOn) hush(); else ask(); };

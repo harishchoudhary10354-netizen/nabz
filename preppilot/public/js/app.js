@@ -192,21 +192,37 @@ export async function initApp({ admin = false } = {}) {
 // Live transcription uses the browser's speech service. Chrome and Edge include it. Browsers built on
 // Chromium without it (VS Code's built-in browser and other Electron apps, Brave) expose the API but
 // every attempt fails with a "network" error, so treat them as unsupported up front.
-const SR_BROKEN = 'pp-sr-broken';
+const SR_BROKEN = 'pp-sr-broken', SR_LOCAL = 'pp-sr-local';
+export const SPEECH_LANG = /^en/i.test(navigator.language) ? navigator.language : 'en-US';
 export function speechSupport() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return { SR: null, reason: 'unsupported' };
   if (/\bElectron\//.test(navigator.userAgent)) return { SR: null, reason: 'embedded' };
   if (navigator.brave) return { SR: null, reason: 'brave' };
+  if (localStorage.getItem(SR_LOCAL)) return { SR, reason: null, local: true };
   if (sessionStorage.getItem(SR_BROKEN)) return { SR: null, reason: 'network' };
-  return { SR, reason: null };
+  return { SR, reason: null, local: false };
 }
 export const markSpeechBroken = (broken = true) => { if (broken) sessionStorage.setItem(SR_BROKEN, '1'); else sessionStorage.removeItem(SR_BROKEN); };
+export const markSpeechLocal = (on = true) => { if (on) localStorage.setItem(SR_LOCAL, '1'); else localStorage.removeItem(SR_LOCAL); };
+// Recent Chrome and Edge can transcribe on the device itself when their online speech service is
+// unreachable. Returns 'available', 'downloadable', 'downloading' or 'unavailable'.
+export async function onDeviceSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || typeof SR.available !== 'function' || !('processLocally' in SR.prototype)) return 'unavailable';
+  try { return await SR.available({ langs: [SPEECH_LANG], processLocally: true }); } catch { return 'unavailable'; }
+}
+// Downloads the on-device language pack. Must be called from a click.
+export async function installOnDeviceSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  try { return !!(await SR.install({ langs: [SPEECH_LANG], processLocally: true })); } catch { return false; }
+}
 export const SPEECH_HELP = {
   unsupported: 'Live transcription isn’t available in this browser. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
   embedded: 'Live transcription doesn’t work in built-in browsers such as VS Code’s. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
   brave: 'Brave blocks the speech service that live transcription needs. Open PrepPilot in Google Chrome or Microsoft Edge to answer out loud, or type your answers.',
-  network: 'Live transcription couldn’t reach your browser’s speech service. It needs Google Chrome or Microsoft Edge with an internet connection. You can type your answers instead.',
+  network: 'Live transcription couldn’t reach your browser’s online speech service (it may be blocked by a firewall, VPN or browser setting). Update Chrome or Edge to use on-device transcription, or type your answers.',
+  download: 'Your browser’s online speech service can’t be reached, but it can transcribe on this computer instead after a one-time download.',
 };
 
 // ---------- theme ----------

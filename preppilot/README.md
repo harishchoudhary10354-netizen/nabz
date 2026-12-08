@@ -36,6 +36,12 @@ With `ANTHROPIC_API_KEY` set, Claude (model `claude-opus-5-5`, change with `CLAU
 
 **Without a key**, or if a Claude call fails or declines, built-in rules take over for each of these: a scorer based on keyword coverage, answer length, STAR structure, examples, filler words, hedging and pace; rule-based follow-ups (missing example, missing result, missing key point); and template questions built from your resume lines and the job description's skills, with an answer outline instead of a written model answer. The built-in scorer checks the shape of an answer, not whether it is correct. Each report says which scorer was used.
 
+### Speaking your answers
+
+Live transcription uses the browser's speech recognition. **Use Google Chrome or Microsoft Edge.** By default they send audio to their online speech service. If that service can't be reached (firewall, VPN, school or company network), recent versions (Chrome 139+) switch to **on-device transcription**, offering a one-time language download if needed. Browsers without a speech service, such as VS Code's built-in browser, other Electron apps and Brave, are detected and fall back to typing. Questions are read aloud with the browser's built-in voices, which works in most browsers.
+
+Check which version is running at `/healthz`.
+
 ## Run locally
 
 Needs **Node.js 22.13 or newer** (it uses Node's built-in SQLite, so nothing has to be compiled).
