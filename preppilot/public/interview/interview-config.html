@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New interview · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/interview-config.js"></script>
+</head>
+<body class="app">
+<main class="page" id="main">
+<div class="page-head"><div><span class="eyebrow">Interviews</span><h1>Set up your interview</h1><p>Choose how you want to practise. Questions are picked for your role and level.</p></div></div>
+<div id="resumeNotice"></div>
+<form class="card" id="form" novalidate>
+  <h2>1. Interview mode</h2>
+  <div class="mode-grid mt">
+    <label class="mode"><input type="radio" name="mode" value="video" checked><span class="tick"></span><div class="icon-tile" data-icon="video"></div><h3>Video interview</h3><p>Camera and microphone, like a real video call. Your video stays on your device.</p></label>
+    <label class="mode"><input type="radio" name="mode" value="voice"><span class="tick"></span><div class="icon-tile" data-icon="mic"></div><h3>Voice interview</h3><p>Microphone only. Focus on what you say and how clearly you say it.</p></label>
+  </div>
+  <h2 class="mt" style="margin-top:28px">2. Questions</h2>
+  <div class="grid3 mt">
+    <div class="field"><label for="roleId">Job role</label><select id="roleId" name="roleId" required></select></div>
+    <div class="field"><label for="experience">Experience</label><select id="experience" name="experience"></select></div>
+    <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"></select></div>
+  </div>
+  <div class="field" style="max-width:240px"><label for="count">Number of questions</label><select id="count" name="count"><option value="5">5 questions</option><option value="8" selected>8 questions</option><option value="10">10 questions</option></select></div>
+  <div id="error" class="form-error hidden" role="alert"></div>
+  <div class="summary-bar">
+    <div class="row"><div class="icon-tile" data-icon="clock"></div><div><b>Time limit</b><p class="muted small" id="duration">20 minutes</p></div></div>
+    <button class="btn lg" data-busy="Preparing questions…">Start interview</button>
+  </div>
+</form>
+<section class="card">
+  <h2>Before you begin</h2>
+  <div class="tips mt">
+    <div class="tip"><div class="icon-tile" data-icon="bulb"></div><div><b>Think out loud</b><p>Explain your reasoning. Structure stories as situation, action, result.</p></div></div>
+    <div class="tip"><div class="icon-tile" data-icon="mic"></div><div><b>Use Chrome or Edge for voice</b><p>Your speech is transcribed live. In other browsers you can type your answers.</p></div></div>
+    <div class="tip"><div class="icon-tile" data-icon="cam"></div><div><b>Find a quiet spot</b><p>Good light and a quiet room make it feel like the real thing.</p></div></div>
+  </div>
+</section>
+</main>
+</body>
+</html>

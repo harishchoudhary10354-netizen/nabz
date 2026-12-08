@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/register.js"></script>
+</head>
+<body>
+<div class="auth">
+  <section class="auth-panel">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></span>PrepPilot <small>AI</small></a>
+    <div class="auth-form">
+      <h1>Create your account</h1>
+      <p class="muted">Start preparing for your next opportunity. It takes a minute.</p>
+      <div id="error" class="form-error hidden" role="alert"></div>
+      <form id="form" novalidate>
+        <div class="grid2">
+          <div class="field"><label for="firstName">First name</label><input id="firstName" name="firstName" type="text" autocomplete="given-name" required></div>
+          <div class="field"><label for="lastName">Last name</label><input id="lastName" name="lastName" type="text" autocomplete="family-name"></div>
+        </div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8"><p class="hint">At least 8 characters.</p></div>
+        <div class="field"><label for="targetRoleId">Target role</label><select id="targetRoleId" name="targetRoleId"><option>Loading…</option></select></div>
+        <button class="btn block lg" data-busy="Creating account…">Create account</button>
+      </form>
+      <p class="auth-foot">Already have an account? <a href="/login.html">Sign in</a></p>
+    </div>
+  </section>
+  <aside class="auth-aside">
+    <h2>Walk into your next interview already prepared.</h2>
+    <ul>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><span>Realistic video and voice mock interviews for your target role</span></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><span>Feedback on every answer: content, structure, confidence and clarity</span></li>
+      <li><svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><span>Resume skill-gap analysis and a personal improvement plan</span></li>
+    </ul>
+  </aside>
+</div>
+</body>
+</html>

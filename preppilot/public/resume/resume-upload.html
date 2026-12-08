@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/resume-upload.js"></script>
+</head>
+<body class="app">
+<main class="page" id="main">
+<div class="page-head"><div><span class="eyebrow">Resume &amp; role</span><h1>Build your interview profile</h1><p>Upload your resume and choose the role you want to practise for.</p></div></div>
+<div class="grid two">
+  <section class="card">
+    <div class="card-head"><div><h2>Resume</h2><p>PDF, DOCX or TXT · up to 5 MB</p></div></div>
+    <div id="error" class="form-error hidden" role="alert"></div>
+    <label class="dropzone" id="drop" for="file">
+      <div class="icon-tile" id="dropIcon"></div>
+      <h3 id="dropTitle">Drop your resume here, or click to browse</h3>
+      <p class="muted small">We read the text to find your skills. Scanned images can&#39;t be read.</p>
+      <input id="file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" class="sr-only">
+    </label>
+    <div id="current"></div>
+  </section>
+  <section class="card">
+    <div class="card-head"><div><h2>Interview preferences</h2><p>Used as defaults when you start an interview.</p></div></div>
+    <form id="prefs" novalidate>
+      <div class="field"><label for="targetRoleId">Target job role</label><select id="targetRoleId" name="targetRoleId"></select></div>
+      <div class="field"><label for="experience">Experience</label><select id="experience" name="experience"></select></div>
+      <div class="field"><span class="label">Preferred difficulty</span><div class="seg" id="difficulty" role="radiogroup"></div></div>
+      <div class="row mt"><button class="btn secondary" data-busy="Saving…">Save preferences</button><a class="btn" href="/interview/interview-config.html">Continue to interview</a></div>
+    </form>
+  </section>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roles &amp; questions · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/admin-jobs.js"></script>
+</head>
+<body class="app">
+<main class="page" id="main">
+<div class="page-head"><div><span class="eyebrow">Admin</span><h1>Roles &amp; questions</h1><p>The job roles candidates can practise for, and the question bank behind each one.</p></div><button class="btn" id="addRole">Add role</button></div>
+<section class="card flush"><div class="table-wrap" id="list"></div></section>
+<section class="card"><div class="row-between"><div><h2>General behavioural questions</h2><p class="muted small" id="generalCount">Shared by every role</p></div><button class="btn secondary" id="generalBtn">Manage questions</button></div></section>
+</main>
+
+<dialog id="roleDlg">
+  <form id="roleForm" method="dialog" novalidate>
+    <div class="dlg-head"><h2 id="roleDlgTitle">Add role</h2></div>
+    <div class="dlg-body">
+      <div id="roleError" class="form-error hidden" role="alert"></div>
+      <div class="field"><label for="title">Title</label><input id="title" name="title" type="text" required maxlength="80"></div>
+      <div class="field"><label for="description">Description</label><input id="description" name="description" type="text" maxlength="300"></div>
+      <div class="field"><label for="skills">Core skills</label><input id="skills" name="skills" type="text" placeholder="e.g. SQL, Excel, Python"><p class="hint">Comma-separated. Used to measure resume match.</p></div>
+      <label class="check"><input type="checkbox" name="active" checked> Available to candidates</label>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn secondary" data-close>Cancel</button><button class="btn" value="save" data-busy="Saving…">Save role</button></div>
+  </form>
+</dialog>
+
+<dialog id="qDlg" class="wide">
+  <div class="dlg-head"><h2 id="qDlgTitle">Questions</h2><button class="btn ghost sm" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-body">
+    <div id="qList"></div>
+    <form id="qForm" class="card mt" novalidate>
+      <h3>Add a question</h3>
+      <div id="qError" class="form-error hidden mt" role="alert"></div>
+      <div class="field mt"><label for="qText">Question</label><textarea id="qText" name="text" required maxlength="500" style="min-height:70px"></textarea></div>
+      <div class="grid3">
+        <div class="field"><label for="qCat">Category</label><select id="qCat" name="category"><option value="technical">Technical</option><option value="behavioural">Behavioural</option></select></div>
+        <div class="field"><label for="qDiff">Difficulty</label><select id="qDiff" name="difficulty"><option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option></select></div>
+        <div class="field"><label for="qTopic">Topic</label><input id="qTopic" name="topic" type="text" maxlength="40" placeholder="e.g. SQL"></div>
+      </div>
+      <div class="field"><label for="qKw">Keywords a good answer mentions</label><input id="qKw" name="keywords" type="text" placeholder="e.g. index, join, query plan"><p class="hint">Comma-separated. Use a|b for alternatives. Used by the built-in scorer.</p></div>
+      <button class="btn" data-busy="Adding…">Add question</button>
+    </form>
+  </div>
+</dialog>
+</body>
+</html>

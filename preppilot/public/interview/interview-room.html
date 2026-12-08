@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video interview · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/interview.js"></script>
+</head>
+<body class="room">
+<header class="room-head">
+  <div class="row"><a class="brand" href="/dashboard.html"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></span>PrepPilot <small>AI</small></a><span class="badge primary" id="roleBadge">Interview</span></div>
+  <div class="row"><span class="timer" id="timer" aria-live="off">--:--</span><button class="btn danger sm" id="endBtn">End interview</button></div>
+</header>
+<main class="room-body">
+  <section class="card">
+    <div class="progress-dots" id="dots"></div>
+    <div class="row-between"><span class="badge" id="qNum">Loading…</span><span class="muted small" id="qMeta"></span></div>
+    <h1 class="question" id="qText"></h1>
+    <p class="muted small">Take a moment to organise your thoughts. Speak naturally; your words appear below and you can edit them before moving on.</p>
+    <div class="mic-row">
+      <button class="mic-btn" id="micBtn" aria-label="Start answering"></button>
+      <div class="grow"><b id="micStatus">Press the microphone to answer</b><p class="muted small" id="micHint">Or type your answer in the box.</p></div>
+      <div class="level" id="level" aria-hidden="true"></div>
+    </div>
+    <div class="answer-box">
+      <label for="answer" class="sr-only">Your answer</label>
+      <textarea id="answer" placeholder="Your answer will appear here as you speak. You can also type."></textarea>
+      <div class="interim" id="interim"></div>
+    </div>
+    <div class="q-actions">
+      <button class="btn secondary" id="skipBtn">Skip question</button>
+      <button class="btn" id="nextBtn">Save &amp; next</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="video-wrap">
+      <video id="video" autoplay muted playsinline></video>
+      <div class="overlay" id="camOverlay"><div><svg class="i" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg><span id="camMsg">Starting camera…</span></div></div>
+      <span class="live-badge hidden" id="liveBadge"><span class="dot"></span>LIVE</span>
+    </div>
+    <div class="device-row">
+      <button class="btn secondary sm" id="camBtn">Turn camera off</button>
+      <button class="btn secondary sm" id="retryBtn">Retry devices</button>
+    </div>
+    <p class="muted tiny center mt-sm">Video is only shown to you. It is never recorded or uploaded.</p>
+  </section>
+</main>
+</body>
+</html>

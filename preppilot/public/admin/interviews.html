@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview monitoring · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/admin-interviews.js"></script>
+</head>
+<body class="app">
+<main class="page" id="main">
+<div class="page-head"><div><span class="eyebrow">Admin</span><h1>Interview monitoring</h1><p>All interviews across the platform.</p></div></div>
+<section class="card flush">
+  <div class="table-tools"><label for="status" class="sr-only">Status</label><select id="status"><option value="">All statuses</option><option value="in_progress">In progress</option><option value="completed">Completed</option><option value="abandoned">Abandoned</option></select><button class="btn secondary sm" id="refresh">Refresh</button><span class="muted small" id="count"></span></div>
+  <div class="table-wrap" id="list"></div>
+</section>
+</main>
+</body>
+</html>

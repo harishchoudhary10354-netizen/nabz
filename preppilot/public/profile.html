@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/profile.js"></script>
+</head>
+<body class="app">
+<main class="page" id="main">
+<div class="page-head"><div><span class="eyebrow">Account</span><h1>Profile &amp; settings</h1><p>Your details and interview preferences.</p></div></div>
+<div class="grid main-side">
+  <section class="card">
+    <div class="card-head"><div class="row"><span class="avatar lg" id="avatar"></span><div><h2 id="fullName"></h2><p id="since"></p></div></div></div>
+    <div id="error" class="form-error hidden" role="alert"></div>
+    <form id="profileForm" novalidate>
+      <div class="grid2">
+        <div class="field"><label for="firstName">First name</label><input id="firstName" name="firstName" type="text" required></div>
+        <div class="field"><label for="lastName">Last name</label><input id="lastName" name="lastName" type="text"></div>
+      </div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required></div>
+      <div class="grid3">
+        <div class="field"><label for="targetRoleId">Target role</label><select id="targetRoleId" name="targetRoleId"></select></div>
+        <div class="field"><label for="experience">Experience</label><select id="experience" name="experience"></select></div>
+        <div class="field"><label for="difficulty">Default difficulty</label><select id="difficulty" name="difficulty"></select></div>
+      </div>
+      <button class="btn" data-busy="Saving…">Save changes</button>
+    </form>
+  </section>
+  <div>
+    <section class="card">
+      <h2>Change password</h2><p class="muted small mt-sm">Other devices will be signed out.</p>
+      <form id="pwForm" class="mt" novalidate>
+        <div class="field"><label for="current">Current password</label><input id="current" name="current" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="next">New password</label><input id="next" name="next" type="password" autocomplete="new-password" required minlength="8"></div>
+        <button class="btn secondary" data-busy="Updating…">Update password</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Delete account</h2><p class="muted small mt-sm">Permanently deletes your profile, resume and every interview. This cannot be undone.</p>
+      <button class="btn danger-outline mt" id="deleteBtn">Delete my account</button>
+      <form id="deleteForm" class="mt hidden" novalidate>
+        <div class="field"><label for="delPw">Enter your password to confirm</label><input id="delPw" name="password" type="password" autocomplete="current-password" required></div>
+        <div class="row"><button class="btn danger" data-busy="Deleting…">Permanently delete</button><button type="button" class="btn ghost" id="cancelDelete">Cancel</button></div>
+      </form>
+    </section>
+  </div>
+</div>
+</main>
+</body>
+</html>

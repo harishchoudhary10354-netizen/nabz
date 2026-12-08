@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice interview · PrepPilot AI</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/pages/interview.js"></script>
+</head>
+<body class="room">
+<header class="room-head">
+  <div class="row"><a class="brand" href="/dashboard.html"><span class="brand-mark"><svg viewBox="0 0 24 24"><path d="M4 18 10 6l4 8 2-4 4 8"/></svg></span>PrepPilot <small>AI</small></a><span class="badge primary" id="roleBadge">Interview</span></div>
+  <div class="row"><span class="timer" id="timer" aria-live="off">--:--</span><button class="btn danger sm" id="endBtn">End interview</button></div>
+</header>
+<main class="room-body voice">
+  <section class="card">
+    <div class="progress-dots" id="dots"></div>
+    <div class="voice-stage">
+      <div class="ai-orb">AI</div>
+      <span class="eyebrow" id="qNum">Loading…</span>
+      <p class="muted small" id="qMeta"></p>
+      <h1 class="question" id="qText"></h1>
+      <div class="level" id="level" aria-hidden="true"></div>
+      <button class="mic-btn big" id="micBtn" aria-label="Start answering"></button>
+      <p class="mt-sm"><b id="micStatus">Tap the microphone and start speaking</b></p>
+      <p class="muted small" id="micHint">You can edit the transcript before moving on.</p>
+    </div>
+    <div class="answer-box">
+      <label for="answer" class="label">Your answer</label>
+      <textarea id="answer" placeholder="Your words will appear here as you speak. You can also type."></textarea>
+      <div class="interim" id="interim"></div>
+    </div>
+    <div class="q-actions">
+      <button class="btn secondary" id="skipBtn">Skip question</button>
+      <button class="btn" id="nextBtn">Save &amp; next</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
