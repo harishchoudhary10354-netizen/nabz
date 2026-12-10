@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const { User, Interview } = require('../models');
+const { User, Interview, CameraReport } = require('../models');
 
 // 1. Register new user (password is saved in hashed form)
 const registerUser = async (data) => {
@@ -36,6 +36,7 @@ const loginUser = async (email, password) => {
 const getUserInterviews = async (userId) => {
     return await Interview.findAll({
         where: { userId },
+        include: [{ model: CameraReport, attributes: ['confidence'] }],
         order: [['createdAt', 'DESC']],
     });
 };

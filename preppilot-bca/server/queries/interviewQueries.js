@@ -1,5 +1,6 @@
-const { sequelize, Interview, Question, Answer } = require('../models');
+const { sequelize, Interview, Question, Answer, CameraReport } = require('../models');
 const checkAnswer = require('../checkAnswer');
+const checkConfidence = require('../checkConfidence');
 
 // 1. Start interview: pick 5 random questions of the selected role
 const startInterview = async (userId, role) => {
@@ -17,7 +18,8 @@ const startInterview = async (userId, role) => {
 };
 
 // 2. Submit answers: check every answer and save the score
-const submitAnswers = async (interviewId, answers) => {
+//    camera = numbers counted by the camera in the browser
+const submitAnswers = async (interviewId, answers, camera) => {
     const interview = await Interview.findByPk(interviewId);
     if (!interview) {
         throw new Error('Interview not found');
@@ -43,13 +45,22 @@ const submitAnswers = async (interviewId, answers) => {
     interview.score = Math.round((total / (answers.length * 10)) * 100);
     interview.status = 'completed';
     await interview.save();
+
+    // save camera report (if camera was used)
+    const report = checkConfidence(camera);
+    if (report) {
+        await CameraReport.create({ ...report, interviewId: interview.id });
+    }
     return interview;
 };
 
 // 3. Get one interview with all answers and questions (for result page)
 const getInterviewResult = async (id) => {
     return await Interview.findByPk(id, {
-        include: [{ model: Answer, include: [{ model: Question, attributes: ['question'] }] }],
+        include: [
+            { model: Answer, include: [{ model: Question, attributes: ['question'] }] },
+            { model: CameraReport },
+        ],
         order: [[Answer, 'id', 'ASC']],
     });
 };

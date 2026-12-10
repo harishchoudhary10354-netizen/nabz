@@ -2,6 +2,19 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import API from "../api";
 
+// one progress bar for camera report
+function Bar({ label, value }) {
+  return (
+    <div className="bar-row">
+      <span>{label}</span>
+      <div className="bar">
+        <div className={value >= 70 ? "pass" : value >= 50 ? "avg" : "fail"} style={{ width: value + "%" }}></div>
+      </div>
+      <b>{value}%</b>
+    </div>
+  );
+}
+
 export default function Result() {
   const { id } = useParams();
   const [interview, setInterview] = useState(null);
@@ -14,6 +27,8 @@ export default function Result() {
 
   if (!interview) return <p>Loading result...</p>;
   if (interview.error) return <p className="error">{interview.error}</p>;
+
+  const report = interview.CameraReport;
 
   // message according to score
   let message = "Keep practicing, you will improve!";
@@ -28,10 +43,41 @@ export default function Result() {
         </div>
         <div>
           <h2>{interview.role} Interview Result</h2>
+          <p className="muted">Answer Score</p>
           <p>{message}</p>
           <p className="muted">Date: {new Date(interview.createdAt).toLocaleString()}</p>
         </div>
       </div>
+
+      {/* camera confidence report */}
+      {interview.CameraReport ? (
+        <div className="card">
+          <h2>Confidence Report (Camera)</h2>
+          <div className="result-top">
+            <div className={"score-circle " + (report.confidence >= 50 ? "pass" : "fail")}>
+              {report.confidence}%
+            </div>
+            <div style={{ flex: 1 }}>
+              <Bar label="Eye contact" value={report.eyeContact} />
+              <Bar label="Face in camera" value={report.faceVisible} />
+              <Bar label="Head steadiness" value={report.steadiness} />
+              <p className="muted">
+                Smiling time: {report.smile}% &nbsp;|&nbsp; Blink rate: {report.blinkRate} per minute (normal is 15-20)
+              </p>
+            </div>
+          </div>
+          <h3>Feedback</h3>
+          <ul className="feedback-list">
+            {report.feedback.split("\n").map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="card">
+          <p className="muted">Camera was not used in this interview, so confidence was not checked.</p>
+        </div>
+      )}
 
       {interview.Answers.map((a, index) => (
         <div className="card" key={a.id}>

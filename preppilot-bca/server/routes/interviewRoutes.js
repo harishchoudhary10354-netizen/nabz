@@ -15,7 +15,7 @@ router.post('/interviews', async (req, res) => {
 // 2. Submit answers of an interview
 router.post('/interviews/:id/submit', async (req, res) => {
     try {
-        res.json(await q.submitAnswers(req.params.id, req.body.answers));
+        res.json(await q.submitAnswers(req.params.id, req.body.answers, req.body.camera));
     } catch (err) {
         res.status(400).json({ error: err.message });
     }

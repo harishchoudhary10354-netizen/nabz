@@ -26,6 +26,12 @@ export default function Dashboard() {
     return Math.round(total / completed.length);
   }, [completed]);
 
+  // average confidence (only interviews where camera was used)
+  const withCamera = completed.filter((i) => i.CameraReport);
+  const confidence = withCamera.length > 0
+    ? Math.round(withCamera.reduce((sum, i) => sum + i.CameraReport.confidence, 0) / withCamera.length)
+    : 0;
+
   const best = completed.length > 0 ? Math.max(...completed.map((i) => i.score)) : 0;
 
   return (
@@ -39,8 +45,12 @@ export default function Dashboard() {
           <h1>{completed.length}</h1>
         </div>
         <div className="card stat">
-          <p>Average Score</p>
+          <p>Average Answer Score</p>
           <h1>{average}%</h1>
+        </div>
+        <div className="card stat">
+          <p>Average Confidence</p>
+          <h1>{withCamera.length > 0 ? confidence + "%" : "-"}</h1>
         </div>
         <div className="card stat">
           <p>Best Score</p>
@@ -58,7 +68,7 @@ export default function Dashboard() {
         ) : (
           <table>
             <thead>
-              <tr><th>Role</th><th>Date</th><th>Score</th><th></th></tr>
+              <tr><th>Role</th><th>Date</th><th>Score</th><th>Confidence</th><th></th></tr>
             </thead>
             <tbody>
               {completed.slice(0, 5).map((i) => (
@@ -66,6 +76,7 @@ export default function Dashboard() {
                   <td>{i.role}</td>
                   <td>{new Date(i.createdAt).toLocaleDateString()}</td>
                   <td>{i.score}%</td>
+                  <td>{i.CameraReport ? i.CameraReport.confidence + "%" : "-"}</td>
                   <td><Link to={"/result/" + i.id}>View</Link></td>
                 </tr>
               ))}

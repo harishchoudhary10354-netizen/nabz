@@ -179,7 +179,7 @@ textarea {
 }
 .grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 20px;
   margin-bottom: 20px;
 }
@@ -306,4 +306,63 @@ td {
   .btn-light {
     display: none;
   }
+}
+
+/* ---------- camera ---------- */
+.interview-layout {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.interview-layout .card {
+  margin-bottom: 0;
+}
+@media (max-width: 800px) {
+  .interview-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.camera video {
+  width: 100%;
+  border-radius: 8px;
+  background: black;
+  transform: scaleX(-1); /* mirror like a selfie camera */
+}
+.camera-status p {
+  margin: 8px 0 0;
+}
+.good {
+  color: #16a34a;
+  font-weight: bold;
+}
+.warn {
+  color: #dc2626;
+  font-weight: bold;
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.bar-row span {
+  width: 130px;
+}
+.bar {
+  flex: 1;
+  height: 10px;
+  background: var(--border);
+  border-radius: 10px;
+}
+.bar div {
+  height: 100%;
+  border-radius: 10px;
+}
+.avg {
+  background: #ca8a04;
+}
+.feedback-list li {
+  margin-bottom: 6px;
+  line-height: 1.5;
 }

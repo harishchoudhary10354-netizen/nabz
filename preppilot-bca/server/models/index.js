@@ -3,6 +3,7 @@ const User = require('./User');
 const Question = require('./Question');
 const Interview = require('./Interview');
 const Answer = require('./Answer');
+const CameraReport = require('./CameraReport');
 
 // One-to-Many: one user can give many interviews
 User.hasMany(Interview, { foreignKey: 'userId', onDelete: 'CASCADE' });
@@ -16,4 +17,8 @@ Answer.belongsTo(Interview, { foreignKey: 'interviewId' });
 Question.hasMany(Answer, { foreignKey: 'questionId', onDelete: 'CASCADE' });
 Answer.belongsTo(Question, { foreignKey: 'questionId' });
 
-module.exports = { sequelize, User, Question, Interview, Answer };
+// One-to-One: one interview has one camera report
+Interview.hasOne(CameraReport, { foreignKey: 'interviewId', onDelete: 'CASCADE' });
+CameraReport.belongsTo(Interview, { foreignKey: 'interviewId' });
+
+module.exports = { sequelize, User, Question, Interview, Answer, CameraReport };
