@@ -2,6 +2,12 @@
 
 OPD software for general physicians in India: a token queue patients can follow from their phone, fast prescriptions (print or WhatsApp), follow-up reminders for chronic patients, and daily collections.
 
+**Live demo:** https://nabz-demo-ks5p.onrender.com · log in with `demo@nabz.example` / `demo12345` (demo data resets on every restart; the free server can take about a minute to wake up). Patient booking page: [/c/demo-clinic](https://nabz-demo-ks5p.onrender.com/c/demo-clinic)
+
+![Nabz landing page](docs/screenshots/landing.jpg)
+
+**Stack:** Node.js 22 (built-in SQLite), vanilla JS front end, server-rendered patient pages, Docker, Render. 10 API tests with `node --test`.
+
 ## What's in it
 
 - **Clinic accounts**: doctor signup and login, receptionist (staff) logins, password change, account deletion.
